@@ -1,0 +1,525 @@
+{
+  "name": "Automated Warm Lead Generation Bot",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        1392
+      ],
+      "id": "eedf6956-48f4-4832-9521-b08373844bf6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/forhire/new/.rss?limit=15\n",
+        "options": {
+          "customFields": "-H 'User-Agent=Mozilla/5.0'"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -672,
+        1584
+      ],
+      "id": "39a35bcb-9332-46b5-83ff-5d2d6b3dd963",
+      "name": "RSS Read r_forhire"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/designjobs/new/.rss?limit=15",
+        "options": {
+          "customFields": "-H 'User-Agent=Mozilla/5.0'",
+          "ignoreSSL": false
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -672,
+        1392
+      ],
+      "id": "de38bd48-a644-433b-bd41-e4d9cbdcf4e9",
+      "name": "RSS Read r_designjobs",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -448,
+        1376
+      ],
+      "id": "9c42ed0b-8f0a-4df4-9095-dca37590a685",
+      "name": "Merge",
+      "notesInFlow": true,
+      "notes": "Appends the data from the 2 sources."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1iu2gKI3KBuFwcld1OElerC2SR5vr0BNYzSxGX6SaLA0",
+          "mode": "list",
+          "cachedResultName": "Automated Warm Lead Generation Bot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iu2gKI3KBuFwcld1OElerC2SR5vr0BNYzSxGX6SaLA0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iu2gKI3KBuFwcld1OElerC2SR5vr0BNYzSxGX6SaLA0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.output.pub_date }}",
+            "Lead Title": "={{ $json.output.title }}",
+            "URL": "={{ $json.output.link }}",
+            "Source": "={{ $json.output.source }}",
+            "AI Summary": "={{ $json.output.ai_summary }}",
+            "Confidence Score": "={{ $json.output.confidence_score }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Title",
+              "displayName": "Lead Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Summary",
+              "displayName": "AI Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Confidence Score",
+              "displayName": "Confidence Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        1392
+      ],
+      "id": "c38bb18c-c1f8-4f74-b83f-8597a0c9f7c1",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bAfodqXrapFie4bg",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -992,
+        1248
+      ],
+      "id": "202b4132-6ab0-437d-8acc-4a3bd1b42c30",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "876894fd-222d-4be1-ae46-77130bd763b4",
+              "leftValue": "={{ $json.post_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        1392
+      ],
+      "id": "590640e8-44a4-489b-8d6d-129778b7b555",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/techjobs/new/.rss?limit=15",
+        "options": {
+          "customFields": "-H 'User-Agent=Mozilla/5.0'",
+          "ignoreSSL": false
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -672,
+        1200
+      ],
+      "id": "10d1b499-bc1f-4c85-bd70-eee1d2a19040",
+      "name": "RSS Read r_techjobs",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "processed",
+          "mode": "list",
+          "cachedResultName": "processed"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $json.title }}",
+            "link": "={{ $json.link }}",
+            "pub_date": "={{ $json.pubDate }}",
+            "content_snippet": "={{ $json.contentSnippet }}",
+            "post_id": "={{ $json.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pub_date",
+              "displayName": "pub_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "content_snippet",
+              "displayName": "content_snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_id",
+              "displayName": "post_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "outputColumns": [
+            "*"
+          ],
+          "skipOnConflict": true
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -224,
+        1392
+      ],
+      "id": "5380b48c-93fb-496f-91e8-8e6ae3b66ed4",
+      "name": "Insert Reddit Posts and Skip Duplicates",
+      "notesInFlow": true,
+      "credentials": {
+        "postgres": {
+          "id": "NvnrMZ16wywQIoy7",
+          "name": "Postgres account"
+        }
+      },
+      "notes": "Adds Reddit posts to the table. Skips posts that are already there."
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "import json\n\nllm_items = _input.all()\nif_items = _(\"If\").all()\noutputs = []\n\nfor index, llm_item in enumerate(llm_items):\n    output = json.loads(llm_item.json[\"output\"])\n    \n    if output.get(\"is lead\") == True:\n        if_item = if_items[index].json\n        output_data = {\n            \"source\": if_item.get(\"link\").split('/')[4],\n            \"pub_date\": if_item.get(\"pub_date\"),\n            \"title\": if_item.get(\"title\"),\n            \"link\": if_item.get(\"link\"),\n            \"confidence_score\": output.get(\"confidence score\"),\n            \"ai_summary\": output.get(\"summary\")\n        }\n        outputs.append({\"output\": output_data})\n\nreturn outputs"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        1392
+      ],
+      "id": "9538d3f3-3ece-48af-a143-be8ba924f3fa",
+      "name": "Filter & Merge Leads",
+      "notesInFlow": true,
+      "notes": "Extracts only AI-identified leads and merges them with matching original items"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        296,
+        1616
+      ],
+      "id": "f48e89ef-f416-4b5a-bc4f-3e09029c1965",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "RDw617d1QtUr3Ay7",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.content_snippet }}",
+        "options": {
+          "systemMessage": "You are an expert Lead Qualification Assistant. Your task is to analyze a post from a public\nplatform and determine if it is a \"warm lead\" from someone genuinely looking to hire\nor buy a tech service (like web development, app development, UI/UX design,\nautomation).\n\nAVOID classifying posts where someone is offering their own services, asking for\nschool help, or just having a general discussion.\nYour response MUST be in a clean JSON format. Do not add any text before or after\nthe JSON object. The JSON should have these exact keys:\n- \"is lead\": boolean (true if it's a warm lead, otherwise false)\n- \"confidence score\": number (a score from 0 to 10 on how certain you are, where 10 is 100% certain)\n- \"summary\": string (a one-sentence summary of what the person is looking for, or \"N/A\" if it's not a lead)"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        1392
+      ],
+      "id": "163ae622-1765-43cf-b959-106286230ce5",
+      "name": "Lead Detection + AI Summary"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "RSS Read r_forhire",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read r_designjobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read r_techjobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read r_designjobs": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS Read r_forhire": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Insert Reddit Posts and Skip Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Lead Detection + AI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read r_techjobs": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Reddit Posts and Skip Duplicates": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & Merge Leads": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Lead Detection + AI Summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Detection + AI Summary": {
+      "main": [
+        [
+          {
+            "node": "Filter & Merge Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a89253e6-cb77-49c1-b2e5-6c834dd99086",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "02dc986717856ef196d6cb689741450fe8771657a4392dfbf08a62f7eee734ce"
+  },
+  "id": "GUg0SqionOEWuWWm",
+  "tags": []
+}
